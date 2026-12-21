@@ -108,7 +108,7 @@ EX.fb=[['p',90,['Salto al cajón bajo, bajando de a un pie',3,5],['Salto al caj�
 ['c',75,['Sentadilla sin peso',3,15],['Sentadilla búlgara, por pierna',3,10],['Sentadilla a una pierna con apoyo, por lado',3,6]],
 ['c',75,['Subida al banco con rodilla arriba, por pierna',2,8],['Subida al banco con rodilla arriba, por pierna',3,10],['Subida al banco con rodilla arriba, por pierna',4,10],1],
 ['c',75,['Caminata de oso, 50 m',2,1],['Caminata de oso, 50 m',3,1],['Caminata de oso, 50 m',4,1]]];
-const CI=[['50 m de velocidad','Salís desde el córner, a fondo'],['5 vallas','Pasalas sin tocarlas. Si no tenés, marcá 5 líneas y pasalas con la rodilla arriba'],['15 flexiones','Si hace falta, 8 + 7 sin pararte'],['50 m de caminata de oso','Ritmo parejo, cadera baja'],['20 m en saltos','Para aprobar, entre 10 y 12 saltos'],['15 en TRX','Codos hasta la altura de las axilas'],['20 en plancha','10 con giro de brazo y 10 corriendo en plancha'],['1 km','Tres vueltas y media. Primeros 200 m controlados']];
+const CI=[['50 m de velocidad','Salís desde el córner, a fondo'],['5 vallas','Pasalas sin tocarlas. Si no tenés, marcá 5 líneas y pasalas con la rodilla arriba'],['15 flexiones','Si hace falta, 8 + 7 sin pararte'],['50 m de caminata de oso','Ritmo parejo, cadera baja'],['20 m en saltos','Para aprobar, entre 10 y 12 saltos'],['15 en TRX','Codos hasta la altura de las axilas. Si no tenés TRX, remo en barra baja o con mochila'],['20 en plancha','10 con giro de brazo y 10 corriendo en plancha'],['1 km','Tres vueltas y media. Primeros 200 m controlados']];
 const DEF={start:iso(monday(new Date())),mode:'gym',goal:480,pass:550,km:240,pen:12,max:120,week:{1:'fa',2:'co',3:'se',4:'ro',5:'fb',6:'co',0:'br'},x:{1:'cr',2:'',3:'ro',4:'',5:'',6:'',0:''}};
 
 /* semana de quien solo corre: cinco días y dos de descanso */
@@ -186,7 +186,7 @@ const camT=w=>{const c=cam(w);return w===2?'Pirámide: '+c.map(x=>x[0]/60).join(
 /* barranca: vueltas por nivel; arriba se rotan los ejercicios */
 const bar=w=>{const l=st().lv,n=[0,3,4,5][l]+(w>=3?1:0),e=['15 flexiones','20 en plancha: 10 con giro de brazo y 10 corriendo','20 m en 10 a 12 saltos','50 m de caminata de oso'];
  return{n,m:l===1?200:400,v:Array.from({length:n},(_,i)=>[l===1?'Trotando parejo. Si hace falta, caminá rápido un tramo':i%2?'Ritmo parejo, y los últimos 20 s en zancadas largas con la rodilla arriba':'Ritmo parejo y fuerte, con pasos cortos',e[i%4]])}};
-const bri=w=>{const V=st().L;return{n:V.bl+(w>=3?1:0),m:V.m,x:V.x}};
+const bri=w=>{const V=st().L;return{n:V.bl+(w>=3?1:0),m:V.m,x:V.x.map(sinT)}};
 function steps(k,w){const c=C(),warm={n:'Entrada en calor',d:'Trote suave, movilidad y 3 aceleraciones',t:600,w:1},cool={n:'Vuelta a la calma',d:'Caminá y estirá',t:300,w:1},o=[warm];
  if(k==='se'){const{m,n,r,g}=ser(w),N=piq();tec().forEach(([a,b])=>o.push({n:a,d:b,t:90,f:1}));o.push({n:'Pausa',d:'Siguen los piques',t:60});for(let i=1;i<=N;i++){o.push({n:'Pique de 50 m',d:'Pique '+i+' de '+N+', a fondo',g:9});o.push(i<N?{n:'Volvé caminando',d:'Sigue: otro pique',t:90}:{n:'Pausa',d:'Siguen las series',t:180})}
  for(let i=1;i<=n;i++){o.push({n:m+' m',d:'Repetición '+i+' de '+n,g});if(i<n)o.push({n:'Pausa caminando',d:'Sigue: '+m+' m',t:r})}}
@@ -194,7 +194,7 @@ function steps(k,w){const c=C(),warm={n:'Entrada en calor',d:'Trote suave, movil
  if(k==='cr')cam(w).forEach(([a,b],i,l)=>{o.push({n:'Fuerte',d:'Cambio '+(i+1)+' de '+l.length+', a unos '+mmss(fue())+' por km',t:a,f:1});o.push({n:'Suave',d:'Seguí trotando, a unos '+mmss(suave())+' por km',t:b})});
  if(k==='km')o.push({n:'1 km',d:'A fondo, con los primeros 200 m controlados',g:Math.max(c.km,st().km-5)});
  if(k==='br'){const b=bri(w),n=b.n;for(let i=1;i<=n;i++){const m=b.m+(w>=3&&i===n?200:0);[...b.x,m+' m corriendo'].forEach((a,j)=>o.push({n:a,d:'Bloque '+i+' de '+n+(j===0&&st().lv===1?'. Con rodillas apoyadas si hace falta, o partidas en 8 + 7':'')+(j===b.x.length?'. Sin pausa, pasos cortos al principio':'')}));if(i<n)o.push({n:'Pausa',d:'Sigue: bloque '+(i+1),t:150})}}
- if(k==='si')CI.forEach(([a,d])=>o.push({n:a,d}));
+ if(k==='si')CI.forEach(([a,d])=>o.push({n:sinT(a),d}));
  if(k==='fo')return[{n:'Fondo',d:'A unos '+mmss(suave())+' por km. Que puedas hablar todo el tiempo',t:fon(w)*60,w:1,lap:1},cool];
  if(k==='ro')return[{n:'Trote suave',d:'A unos '+mmss(suave())+' por km. Tenés que poder hablar mientras corrés',t:1800,w:1},cool].map((x,i)=>i?x:{...x,lap:1});
  return[...o,cool]}
@@ -209,9 +209,12 @@ function resumen(k,w){const c=C();if(k==='se'){const s=ser(w);return(per().solo?
  if(EX[k])return T[k][2]+'. '+EX[k].length+' ejercicios'+(w===4?', con una serie menos porque es semana suave':'');return T[k][2]}
 /* mochila: 5, 8 o 10 % del peso corporal según el nivel */
 const moch=(id=per().id)=>{const k=C(id).kg;return k?Math.round(k*[0,.05,.08,.1][st(id).lv]*2)/2:0};
+/* sin TRX: el mismo tirón en barra baja o con mochila */
+const sinT=s=>!C().notrx?s:s==='15 en TRX'?'15 de remo en barra baja o con mochila':s.startsWith('TRX')?'Remo en barra baja o con mochila, codos a la altura de las axilas':s;
 const carga=e=>e.mo?{t:'mochila',k:moch()}:null;
 const kgT=n=>String(n).replace('.',',')+' kg';
-const exs=(k,w)=>k==='fb'||k==='fa'?EX[k].map(e=>{const v=e[1+st().lv];return{g:e[0],n:v[0],s:Math.max(2,v[1]-(w===4?1:0)),r:v[2],p:e[1],mo:v[3]||e[5],bw:e[0]!=='p'}}):EX[k].map(e=>{const h=false;return{n:h?e[3]:e[0],s:Math.max(2,e[1]-(w===4?1:0)-(st().lv===1?1:0)),r:h?e[4]:e[2],p:e[5],mo:e[6]}});
+const exs=(k,w)=>exs0(k,w).map(e=>({...e,n:sinT(e.n)}));
+const exs0=(k,w)=>k==='fb'||k==='fa'?EX[k].map(e=>{const v=e[1+st().lv];return{g:e[0],n:v[0],s:Math.max(2,v[1]-(w===4?1:0)),r:v[2],p:e[1],mo:v[3]||e[5],bw:e[0]!=='p'}}):EX[k].map(e=>{const h=false;return{n:h?e[3]:e[0],s:Math.max(2,e[1]-(w===4?1:0)-(st().lv===1?1:0)),r:h?e[4]:e[2],p:e[5],mo:e[6]}});
 const last=n=>{for(const l of logs()){const s=(l.sets||[]).filter(x=>x.n===n);if(s.length)return s}return null};
 function start(k){const w=wk(new Date());ask='';cur=per().id;
  if(EX[k])live={k,w,t0:Date.now(),str:exs(k,w).map(e=>{const p=last(e.n);return{...e,prev:p?.map(x=>(x.kg?x.kg+' kg × ':'')+x.r).join(', '),up:!!p&&p.length>=e.s&&p.every(x=>x.r>=e.r)&&(p[0].kg>0||(e.bw&&e.r>1)),set:Array.from({length:e.s},(_,i)=>({kg:p?.[Math.min(i,p.length-1)]?.kg||carga(e)?.k||'',r:e.r,ok:0}))}}),rest:0};
@@ -261,7 +264,7 @@ function cuerpo(k,w){const c=C(),en='Entrada en calor: 10 min de trote suave, mo
  if(k==='ba'){const b=bar(w);return[en,b.n+' vueltas: '+(per().solo?'subís':'subís, hacés el ejercicio arriba')+' y bajás caminando (unos 3 min). Cada subida lleva unos 2 min: no salgas a fondo.',...b.v.map(([t,e],i)=>'- Subida '+(i+1)+': '+t[0].toLowerCase()+t.slice(1)+(per().solo?'':'. Arriba: '+e)),'- Al terminar: '+b.m+' m en llano a ritmo de prueba','Bajá siempre caminando. Llevá agua y evitá las horas de más calor.',fin]}
  if(k==='cr')return[en,...(w===2?cam(w).map(([a,b])=>'- '+pz(a)+' fuerte, '+pz(b)+' suave'):['- '+camT(w)]),'- Fuerte: a unos '+mmss(fue())+' por km. Suave: a unos '+mmss(suave())+', sin parar',fin];
  if(k==='br'){const b=bri(w);return[en,b.n+' bloques, sin pausa entre ejercicios:',...b.x.map(x=>'- '+x),'- '+b.m+' m corriendo'+(w>=3?' (en el último, '+(b.m+200)+' m)':''),'Entre bloques: 2 min 30 s.',fin]}
- if(k==='si')return[en,'Circuito completo, sin pausa y con tiempo:',...CI.map(([a],i)=>(i+1)+'. '+a+(i===4?' (de 10 a 12 saltos)':i===6?' (10 con giro de brazo y 10 corriendo)':'')),fin];
+ if(k==='si')return[en,'Circuito completo, sin pausa y con tiempo:',...CI.map(([a],i)=>(i+1)+'. '+sinT(a)+(i===4?' (de 10 a 12 saltos)':i===6?' (10 con giro de brazo y 10 corriendo)':'')),fin];
  if(k==='km')return[en,'- 1 km a fondo, con los primeros 200 m controlados',st().circ?'- Marca a bajar: '+mmss(st().km):'- Es para tomar la primera marca',fin];
  if(k==='fo')return['- '+fon(w)+' min seguidos a unos '+mmss(suave())+' por km, sin apurarte','- Llevá agua',fin];
  if(k==='ro')return['- 30 min a unos '+mmss(suave())+' por km, un ritmo en el que puedas hablar',fin];
@@ -301,6 +304,7 @@ let verS=0,abre=null;
 function vPlan(){const n=new Date(),w=wk(n),c=C(),s=verS||w,m=add(monday(n),(s-w)*7),op0=abre??(s===w?iso(n):'');
  return who()+`<section class="sec w"><h1 style="font-size:44px">Plan de ${esc(per().name)}</h1><p class="dim" style="margin:8px 0 14px">Tocá un día para ver los ejercicios. Nivel ${st().L.n.toLowerCase()}, máximo ${hm(c.max)} por día.</p>
 <div class="row pick" role="group" aria-label="Qué entrena" style="margin-block:6px 18px"><button data-a="solo" data-v="" aria-pressed="${!c.solo}">Correr y gym</button><button data-a="solo" data-v="1" aria-pressed="${!!c.solo}">Solo correr</button></div>
+${c.solo?'':`<div class="row pick" role="group" aria-label="TRX" style="margin-block:-8px 18px"><button data-a="trx" data-v="" aria-pressed="${!c.notrx}">Con TRX</button><button data-a="trx" data-v="1" aria-pressed="${!!c.notrx}">Sin TRX</button></div>${c.notrx?'<p style="margin-bottom:16px"><b>Remo en barra baja:</b> colgate con el cuerpo recto y los talones en el piso, y llevá el pecho a la barra. <b>Con mochila:</b> inclinate con la espalda firme y subila hasta que los codos lleguen a la altura de las axilas.</p>':''}`}
 <div class="sem pick" role="group" aria-label="Semana">${[1,2,3,4].map(i=>`<button data-a="sem" data-v="${i}" aria-pressed="${s===i}">Semana ${i}${i===w?'<br><small>esta</small>':i===4?'<br><small>suave</small>':''}</button>`).join('')}</div>
 ${[0,1,2,3,4,5,6].map(i=>{const d=add(m,i),k=keyFor(d),x=exF(d),t=tot(d);return`<details class="dia" data-d="${iso(d)}" ${op0===iso(d)?'open':''}><summary><span><b class="num">${DN[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}${iso(d)===iso(n)?', hoy':''}</b><span>${nom(k)}${x?' + '+(nom(x).split(': ')[1]||nom(x)):''}</span></span><span class="dim">${t?hm(t):''}</span></summary>${detalle(d)}</details>`}).join('')}
 <details class="dia" data-d="ed" ${op0==='ed'?'open':''}><summary><span><b class="num">Cambiar qué toca cada día</b><span>Arriba lo principal y abajo lo que sigue</span></span></summary><div style="padding-bottom:16px"><p class="dim">${c.solo?'Los domingos se alternan: barranca en las semanas 1 y 3, y fondo en la 2 y la 4.':'Los domingos se alternan: barranca en las semanas 1 y 3, circuito + carrera en la 2 y simulacro en la 4.'}</p>${[1,2,3,4,5,6,0].map(d=>`${(()=>{const D=add(monday(n),(d+6)%7),q=pide(D),t=tot(D),op=(a,v)=>a.map(k=>`<option value="${k}" ${v===k?'selected':''}>${k?T[k][0]:'Nada más'}</option>`).join('');return`<div class="li dd"><div><b class="num">${DN[d]}</b><p class="${t>c.max?'':'dim'}" ${t>c.max?'style="color:var(--hot);font-weight:600"':''}>${t?hm(t):'Libre'}${keyFor(D)!==c.week[d]?'. Esta semana: '+(T[keyFor(D)][0].split(': ')[1]||T[keyFor(D)][0]).toLowerCase().replace('san isidro','San Isidro'):''}${t>c.max?', pasa el máximo':q&&!exF(D)&&q!==keyFor(D)?'. El complemento no entra en '+hm(c.max):''}</p></div><div><select id="d${d}" data-c="week" data-d="${d}" aria-label="${DN[d]}, principal">${op(c.solo?[...RUN,'de']:['fa','fb','co','se','cr','ro','fo','ba','br','km','si','de'],c.week[d])}</select><select id="e${d}" data-c="x" data-d="${d}" aria-label="${DN[d]}, después">${op(c.solo?['','ro']:['','cr','ro','co'],q)}</select></div></div>`})()}`).join('')}</div></details>
@@ -344,7 +348,7 @@ function draw(){try{window.Android?.keep(!!live&&!live.end)}catch{}const id=docu
  if(id&&app.contains(document.getElementById(id)))document.getElementById(id).focus()}
 
 const setCur=v=>{cur=v;try{localStorage.gvcur=v}catch{}};
-const A={sem(v){verS=+v;abre='';draw()},verdia(v){tab='plan';verS=0;abre=v;msg='';ask='';draw();document.querySelector('.dia[open]')?.scrollIntoView({block:'start'})},solo(v){setP({solo:!!v});draw()},anotar(v){setCur(v);ask='';A.tab('prog');$('#mf').scrollIntoView({block:'center'});$('#mt').focus({preventScroll:true})},
+const A={trx(v){setP({notrx:!!v});draw()},sem(v){verS=+v;abre='';draw()},verdia(v){tab='plan';verS=0;abre=v;msg='';ask='';draw();document.querySelector('.dia[open]')?.scrollIntoView({block:'start'})},solo(v){setP({solo:!!v});draw()},anotar(v){setCur(v);ask='';A.tab('prog');$('#mf').scrollIntoView({block:'center'});$('#mt').focus({preventScroll:true})},
 bk(v,b){copiar(JSON.stringify({entreno:1,cfg:{...L.cfg,people:ppl()},logs:L.logs}),b)},
 bkin(){let d=null;try{d=JSON.parse($('#bkt').value)}catch{}const ob=x=>x&&typeof x==='object'&&!Array.isArray(x);
  if(!ob(d)||d.entreno!==1||!ob(d.logs)||!Object.values(d.logs).every(x=>ob(x)&&+x.at>0)||(d.cfg&&!ob(d.cfg))||(d.cfg?.people&&!Array.isArray(d.cfg.people))){msg='Ese texto no es un respaldo de esta app.';ask='';return draw()}
