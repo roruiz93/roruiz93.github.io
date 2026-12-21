@@ -1,0 +1,28 @@
+{
+ "name": "Entreno guardavidas",
+ "short_name": "Entreno",
+ "lang": "es-AR",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#cf2118",
+ "theme_color": "#cf2118",
+ "icons": [
+  {
+   "src": "i192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "i512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "i512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
