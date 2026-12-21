@@ -1,0 +1,29 @@
+{
+ "id": "./",
+ "name": "Circuito canotaje",
+ "short_name": "Circuito",
+ "lang": "es-AR",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0b7291",
+ "theme_color": "#0b7291",
+ "icons": [
+  {
+   "src": "i192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "i512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "i512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
