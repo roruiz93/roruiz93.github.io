@@ -1,5 +1,5 @@
 // Cambiá el número al subir una versión nueva.
-const V='circuito-2',F=["./", "manifest.webmanifest", "i180.png", "i192.png", "i512.png", "f/r400.woff2", "f/r600.woff2", "f/r800.woff2"];
+const V='circuito-3',F=["./", "manifest.webmanifest", "i180.png", "i192.png", "i512.png", "f/r500.woff2", "f/r600.woff2", "f/r700.woff2"];
 addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('circuito-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
