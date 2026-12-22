@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es-AR"><head><meta charset="utf-8">
 <title>Circuito canotaje</title>
-<meta name="claude:search" content="App de entrenamiento en tierra para grupos de canotaje de 7 a 13 años. El profe elige la edad, arma un circuito con ejercicios de cuerpo, pesas livianas, carrera y transferencia de fuerza a potencia, y lo corre con cronómetro, pitidos y un muñeco animado. Temporizador de circuito tipo HIIT para chicos, en celeste río y naranja salvavidas.">
+<meta name="claude:search" content="App de entrenamiento en tierra para grupos de canotaje de 7 a 13 años. El profe elige la edad y uno de cuatro circuitos que rotan y suben de nivel según cómo les sale, con ejercicios de cuerpo, pesas livianas, carrera y transferencia de fuerza a potencia, y lo corre con cronómetro, pitidos y un muñeco animado. Temporizador de circuito tipo HIIT para chicos, en celeste río y naranja salvavidas.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>@font-face{font-family:Rubik;font-weight:400;font-display:swap;src:url(f/r400.woff2) format('woff2')}
 @font-face{font-family:Rubik;font-weight:600;font-display:swap;src:url(f/r600.woff2) format('woff2')}
@@ -30,12 +30,14 @@ button{cursor:pointer;font-weight:600}button:disabled{opacity:.45;cursor:default
 .stage{width:100%;display:block;border-radius:20px;background:#bfeaf5}
 .seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{background:transparent;color:#fff;border-color:#fff}
 .seg button[aria-pressed=true]{background:#fff;color:var(--osc)}
+.cir{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:340px}
 .tot b{font-size:32px;font-weight:800}
 @media(max-width:620px){.top .in{grid-template-columns:minmax(0,1fr);gap:18px}}
 </style>
 <header class="band top"><div class="in">
  <div class="txt"><h1>Circuito canotaje</h1>
   <div class="seg" id="edades" role="group" aria-label="Edad del grupo"></div>
+  <p id="toca"></p><div class="seg cir" id="cirs" role="group" aria-label="Circuito"></div>
   <p class="tot"><b id="total"></b><br><span id="mezcla"></span></p>
   <button class="go" id="arrancar">Arrancar circuito</button></div>
  <div><svg class="stage" id="s1" viewBox="0 0 300 210" role="img" aria-label="Muñeco mostrando el ejercicio elegido"></svg>
@@ -47,6 +49,11 @@ button{cursor:pointer;font-weight:600}button:disabled{opacity:.45;cursor:default
 .st{background:var(--soft);border-radius:16px;padding:12px;text-align:center}.st div{display:flex;justify-content:space-between;align-items:center;gap:4px}
 .st b{font-size:22px;white-space:nowrap}.st button{padding:0;width:44px;flex:none;font-size:22px}
 @media(max-width:560px){.steps{grid-template-columns:minmax(0,1fr)}.st{display:flex;justify-content:space-between;align-items:center}.st div{width:180px}}
+#aviso{background:var(--nar);color:var(--osc);border-radius:16px;padding:14px 18px;font-weight:600;margin-bottom:24px}
+.niv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-bottom:36px}
+.esc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:14px}.esc i{height:16px;border-radius:9px;background:var(--soft);overflow:hidden}.esc i b{display:block;height:100%;background:var(--nar)}
+#hist{list-style:none;margin:8px 0 0;padding:0}#hist li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:2px solid var(--line)}
+@media(max-width:620px){.niv{grid-template-columns:minmax(0,1fr)}}
 ol{list-style:none;margin:14px 0;padding:0}
 li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-top:2px solid var(--line);padding:12px 0}
 li strong{font-size:18px}li p{font-size:15px}
@@ -58,9 +65,12 @@ li strong{font-size:18px}li p{font-size:15px}
 .cuid{background:var(--sol);color:var(--osc)}.cuid ul{margin:12px 0 0;padding-left:20px;columns:2 280px;column-gap:40px}.cuid li{display:list-item;border:0;padding:4px 0;break-inside:avoid}
 </style>
 <main class="band"><div class="in">
+ <p id="aviso" role="status" hidden></p>
+ <div class="niv"><div><h2 id="nivel"></h2><p id="nivtxt"></p><div class="esc" id="esc" aria-hidden="true"></div></div>
+  <div><h2>Últimas veces</h2><ul id="hist"></ul></div></div>
+ <h2 id="tit" style="margin-bottom:12px"></h2>
  <div class="steps" id="steps"></div>
- <h2>Ejercicios de cada vuelta</h2>
- <p>Tocá uno para ver el movimiento. El circuito se guarda en este celu, uno por edad.</p>
+ <p>Tocá uno para ver el movimiento. Lo que cambies se guarda en este celu.</p>
  <ol id="lista"></ol>
  <p id="vacio" hidden>No quedó ningún ejercicio. Agregá uno para poder arrancar.</p>
  <div class="add"><select id="bib" aria-label="Ejercicio para agregar"></select><button id="sumar">Agregar</button></div>
@@ -98,7 +108,8 @@ li strong{font-size:18px}li p{font-size:15px}
  <div class="cen"><svg class="stage" id="s2" viewBox="0 0 300 210" aria-hidden="true"></svg>
   <div><div id="reloj" role="timer"></div><h2 id="que" aria-live="polite"></h2><p id="tip"></p></div></div>
  <p id="sigue" style="font-weight:600;text-align:center"></p>
- <div class="ctl"><button id="ant">Anterior</button><button id="pausa">Pausa</button><button id="sig">Siguiente</button></div>
+ <div id="nota" hidden><p style="font-weight:600;font-size:20px;text-align:center;margin-bottom:10px">¿Cómo les salió al grupo?</p><div class="ctl"><button data-r="-2">Les costó</button><button data-r="1">Bien</button><button data-r="2">Les sobró</button></div></div>
+ <div class="ctl" id="ctl"><button id="ant">Anterior</button><button id="pausa">Pausa</button><button id="sig">Siguiente</button></div>
  <div class="fila"><button id="son"></button><button id="fin">Terminar</button></div>
 </section>
 <script>
@@ -166,16 +177,30 @@ const E={
 const G={a:{n:'7 a 9 años',kg:'Sin peso, o 0,5 a 1 kg',w:20,r:25,v:2,l:['trote','tsalto','flexiones','abdominales','remo','palada','triceps','espinales','plancha','colgada','zigzag']},
  b:{n:'10 a 13 años',kg:'1 a 2 kg',w:30,r:20,v:2,l:['trote','tcopa','flexcomp','abdominales','tremo','triceps','espinales','press','plancha','dominada','tpase','pique']}};
 const base=g=>({w:G[g].w,r:G[g].r,v:G[g].v,l:[...G[g].l]});
-let S={g:'a',p:{a:base('a'),b:base('b')},x:{},son:true},R=null,sel=0,undo=[];
-try{const o=JSON.parse(localStorage.circuitoCanotaje);if(o&&o.p&&o.p.a&&o.p.b)S={...S,...o}}catch(e){}
+// Cuatro circuitos por edad; el 4 es el completo (G[g].l)
+const CIR={a:[['Fuerza','sentadilla,flexiones,remo,abdominales,colgada,espinales,triceps,plancha'],
+  ['Potencia','trote,tsalto,palada,pase,abdominales,rana,puente,pique'],
+  ['Resistencia','trote,jacks,palada,skipping,sentadilla,zigzag,plancha,pique'],['Completo','']],
+ b:[['Fuerza','copa,flexcomp,remo,abdominales,dominada,espinales,press,plancha'],
+  ['Potencia','trote,tcopa,palaf,tpase,abdominales,tremo,plancha,pique'],
+  ['Resistencia','trote,jacks,palada,skipping,flexcomp,zigzag,triceps,pique'],['Completo','']]};
+const MAX=5,lim=(n,a,b)=>Math.min(b,Math.max(a,n));
+// Qué cambia al pasar de nivel k a k+1
+const PASO={1:['w',5,'5 segundos más de trabajo'],2:['r',-5,'5 segundos menos de descanso'],3:['v',1,'una vuelta más'],4:['w',5,'5 segundos más de trabajo']};
+const aplica=(c,k,dir)=>{const [q,d]=PASO[k];c[q]=lim(c[q]+d*dir,q=='v'?1:5,q=='v'?5:q=='r'?90:60)};
+const plan=(g,i,niv)=>{const [n,l]=CIR[g][i],c={...base(g),n};if(l)c.l=l.split(',');for(let k=1;k<niv;k++)aplica(c,k,1);return c};
+const datos=g=>({i:0,niv:1,pts:0,h:[],c:[0,1,2,3].map(i=>plan(g,i,1))});
+let S={g:'a',d:null,x:{},son:true},R=null,sel=0,undo=[];
+try{const o=JSON.parse(localStorage.circuitoCanotaje);if(o&&(o.d||(o.p&&o.p.a&&o.p.b)))S={...S,...o}}catch(e){}
 // v2: suma los ejercicios nuevos a lo guardado; si estaba sin tocar, pasa al sugerido nuevo
 const VIEJO={a:'{"w":20,"r":25,"v":2,"l":["trote","sentadilla","palada","remo","rana","plancha","zigzag"]}',b:'{"w":30,"r":20,"v":3,"l":["trote","copa","palada","remo","plancha","press","rana","pique"]}'};
 const NUEVO={a:['flexiones','abdominales','triceps','espinales','colgada','tsalto'],b:['flexcomp','abdominales','triceps','espinales','dominada','tcopa','tremo','tpase']};
-const migrar=()=>{if(S.ver>=2)return;for(const g in G){const c=S.p[g];if(JSON.stringify(c)==VIEJO[g])S.p[g]=base(g);else NUEVO[g].forEach(k=>c.l.includes(k)||c.l.push(k))}S.ver=2};
+const migrar=()=>{if(S.d)return;if(S.p)migra2();const d={};for(const g in G){d[g]=datos(g);const p=S.p&&S.p[g];if(p&&JSON.stringify(p)!=JSON.stringify(base(g))){d[g].c[3]={...p,n:'Completo'};d[g].i=3}}S.d=d;delete S.p};
+const migra2=()=>{if(S.ver>=2)return;for(const g in G){const c=S.p[g];if(JSON.stringify(c)==VIEJO[g])S.p[g]=base(g);else NUEVO[g].forEach(k=>c.l.includes(k)||c.l.push(k))}S.ver=2};
 const save=()=>{try{localStorage.circuitoCanotaje=JSON.stringify(S)}catch(e){}};
-const ex=k=>E[k]||S.x[k]||['Ejercicio','cuerpo','pie',''],cur=()=>S.p[S.g];
+const ex=k=>E[k]||S.x[k]||['Ejercicio','cuerpo','pie',''],D=()=>S.d[S.g],cur=()=>D().c[D().i];
 const tip=k=>{const e=ex(k);return (e[1]=='pesas'?G[S.g].kg+'. ':'')+e[3]};
-const mark=()=>{undo.push(JSON.stringify(cur()));undo=undo.slice(-30)};
+const mark=()=>{undo.push(JSON.stringify(D()));undo=undo.slice(-30)};
 
 function segs(){const c=cur(),o=[{t:'suave',n:'Entrada en calor',s:180,k:'trote',d:'Trote suave y círculos grandes con los brazos.'}];
  for(let v=1;v<=c.v;v++)c.l.forEach((k,i)=>{o.push({t:'descanso',n:i||v==1?'Preparate':'Descanso entre vueltas',s:!i&&v>1?60:c.r,k,d:'Ahora viene: '+ex(k)[0]+(i||v==1?'':'. Tomen agua.'),v});
@@ -185,9 +210,17 @@ const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 
 function draw(){const c=cur();sel=Math.min(sel,Math.max(0,c.l.length-1));
  $('edades').innerHTML=Object.keys(G).map(g=>`<button data-g="${g}" aria-pressed="${g==S.g}">${G[g].n}</button>`).join('');
+ const d=D(),RES={2:'Les sobró',1:'Bien','-2':'Les costó'};
+ $('toca').textContent=d.h.length?'Hoy toca '+d.c[(d.h[0].i+1)%4].n+'. Podés elegir otro.':'Elegí un circuito. Después van rotando.';
+ $('cirs').innerHTML=d.c.map((x,i)=>`<button data-i="${i}" aria-pressed="${i==d.i}">${i+1}. ${x.n}</button>`).join('');
+ $('tit').textContent='Circuito '+(d.i+1)+': '+c.n;
+ $('nivel').textContent='Nivel '+d.niv+' de '+MAX;
+ $('nivtxt').textContent=d.niv==MAX?'Es el nivel más alto. Ahora mejoren la técnica o cambien ejercicios.':'Al subir de nivel: '+PASO[d.niv][2]+'. Sube con 2 "Les sobró" o 4 "Bien". Con 2 "Les costó" afloja.';
+ $('esc').innerHTML=[1,2,3,4,5].map(n=>`<i><b style="width:${n<=d.niv?100:n==d.niv+1?Math.max(0,d.pts)*25:0}%"></b></i>`).join('');
+ $('hist').innerHTML=d.h.slice(0,5).map(x=>`<li><span>${esc(x.f)}, ${esc(x.n)}</span><b>${RES[x.r]}</b></li>`).join('')||'<li>Todavía no hicieron ninguno. Al terminar un circuito, anotás cómo les salió.</li>';
  $('total').textContent=Math.round(segs().reduce((a,s)=>a+s.s,0)/60)+' minutos';
  const q=t=>c.l.filter(k=>ex(k)[1]==t).length;
- $('mezcla').textContent=`Con entrada en calor y estiramiento. Por vuelta: ${q('cuerpo')} de cuerpo, ${q('pesas')} de pesas, ${q('correr')} de correr, ${q('potencia')} de fuerza-potencia.`;
+ $('mezcla').textContent='Con entrada en calor y estiramiento. Por vuelta: '+[['cuerpo','de cuerpo'],['pesas','de pesas'],['correr','de correr'],['potencia','de fuerza-potencia']].filter(([t])=>q(t)).map(([t,n])=>q(t)+' '+n).join(', ')+'.';
  $('steps').innerHTML=[['w','Trabajo',' s',5,10,60],['r','Descanso',' s',5,10,90],['v','Vueltas','',1,1,5]].map(([k,n,u,d,a,b])=>`<div class="st"><span>${n}</span><div><button data-k="${k}" data-d="${-d}" data-a="${a}" data-b="${b}" aria-label="Menos ${n}">−</button><b>${c[k]}${u}</b><button data-k="${k}" data-d="${d}" data-a="${a}" data-b="${b}" aria-label="Más ${n}">+</button></div></div>`).join('');
  $('lista').innerHTML=c.l.map((k,i)=>{const e=ex(k);return `<li><button class="ver" data-v="${i}"><strong>${esc(e[0])}</strong><span class="tag ${e[1]}">${e[1]}</span><p>${esc(tip(k))}</p></button><div class="ops"><button data-up="${i}" ${i?'':'disabled'} aria-label="Subir ${esc(e[0])}">↑</button><button data-rm="${i}" aria-label="Quitar ${esc(e[0])}">✕</button></div></li>`}).join('');
  $('vacio').hidden=!!c.l.length;$('arrancar').disabled=!c.l.length;$('deshacer').disabled=!undo.length;
@@ -219,8 +252,8 @@ function pinta(){const s=R.q[R.i],n=R.q[R.i+1];
  const du=!R.done&&s.t=='trabajo'&&ex(s.k)[5];if(du){const f=fase();R.f=f;$('que').textContent=ex(du[f])[0];$('tip').textContent=(f?(du[0]=='copa'?'Pesa al piso, lejos. ':'')+'Potencia, rápido: ':'Fuerza, lento: ')+tip(du[f])}else R.f=null;
  $('vuelta').textContent=R.done?'Listo':s.v?`Vuelta ${s.v} de ${cur().v}`:s.n;
  $('sigue').textContent=R.done||!n?'':'Después: '+(n.t=='descanso'?'descanso, y '+ex(n.k)[0]:n.n);
- $('pausa').textContent=R.done?'Repetir':R.pausa?'Seguir':'Pausa';$('ant').disabled=!R.i;$('sig').disabled=!!R.done;
- $('fin').textContent=R.done?'Volver al plan':'Terminar';$('son').textContent=S.son?'Sonido: sí':'Sonido: no';reloj()}
+ $('pausa').textContent=R.done?'Repetir':R.pausa?'Seguir':'Pausa';$('ant').disabled=!R.i;$('sig').disabled=!!R.done;$('nota').hidden=!R.done;$('ctl').hidden=!!R.done;
+ $('fin').textContent=R.done?'Volver sin anotar':'Terminar';$('son').textContent=S.son?'Sonido: sí':'Sonido: no';reloj()}
 function reloj(){if(R.done){$('reloj').textContent='0';$('prog').style.width='100%';$('falta').textContent='';return}
  if(R.f===0&&fase()){bip(880,.3);return pinta()}
  const s=Math.max(0,Math.ceil(R.left/1000)),T=R.q.reduce((a,x)=>a+x.s,0),f=R.q.slice(R.i+1).reduce((a,x)=>a+x.s,0)+s;
@@ -233,7 +266,14 @@ function empezar(){R={q:segs(),i:0,pausa:false,done:false};ver(true);ir(0);despi
 setInterval(tick,150);document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if(R&&!R.done)despierta()}});
 let last=0;const loop=t=>{if(t-last>32){last=t;if(R){const s=R.q[Math.min(R.i,R.q.length-1)];fig('s2',R.done?'':s.k,t,R.pausa,s.t=='trabajo'?fase():undefined)}else fig('s1',cur().l[sel],t)}requestAnimationFrame(loop)};
 
-$('edades').onclick=e=>{const g=e.target.dataset.g;if(g){S.g=g;sel=0;undo=[];draw()}};
+$('edades').onclick=e=>{const g=e.target.dataset.g;if(g){S.g=g;sel=0;undo=[];$('aviso').hidden=true;draw()}};
+$('cirs').onclick=e=>{const i=e.target.dataset.i;if(i){D().i=+i;sel=0;draw()}};
+$('nota').onclick=e=>{const r=+e.target.dataset.r;if(!r)return;mark();const d=D(),c=cur();let m='Anotado.';
+ d.h.unshift({f:new Date().toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'numeric'}),n:c.n,i:d.i,r,niv:d.niv});d.h=d.h.slice(0,60);
+ d.pts=r*d.pts<0?r:d.pts+r;
+ if(d.pts>=4){d.pts=0;if(d.niv<MAX){d.c.forEach(x=>aplica(x,d.niv,1));m='¡Subieron al nivel '+(d.niv+1)+'! Cambia en los 4 circuitos: '+PASO[d.niv][2]+'.';d.niv++}}
+ else if(d.pts<=-4){d.pts=0;if(d.niv>1){d.niv--;d.c.forEach(x=>aplica(x,d.niv,-1));m='Aflojamos al nivel '+d.niv+' para que lo hagan bien.'}else m='Siguen en nivel 1. Probá quitar un ejercicio o dar más descanso.'}
+ d.i=(d.i+1)%4;sel=0;$('aviso').textContent=m+' La próxima toca '+cur().n+'.';$('aviso').hidden=false;$('fin').onclick();$('aviso').scrollIntoView({block:'center'})};
 $('steps').onclick=e=>{const d=e.target.dataset;if(!d.k)return;const n=Math.min(+d.b,Math.max(+d.a,cur()[d.k]+ +d.d));if(n!=cur()[d.k]){mark();cur()[d.k]=n;draw();document.querySelector(`[data-k="${d.k}"][data-d="${d.d}"]`).focus()}};
 $('lista').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,l=cur().l;
  if(d.v)sel=+d.v;else{mark();if(d.up){const i=+d.up;[l[i-1],l[i]]=[l[i],l[i-1]];sel=i-1}else l.splice(+d.rm,1)}draw();
@@ -241,8 +281,8 @@ $('lista').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b
 const pon=k=>{mark();cur().l.push(k);sel=cur().l.length-1;draw()};
 $('sumar').onclick=()=>pon($('bib').value);
 $('propio').onsubmit=e=>{e.preventDefault();const n=$('nombre').value.trim(),t=$('tipo').value;if(!n)return $('nombre').focus();const k='x'+Date.now();S.x[k]=[n,t,t=='correr'?'corr':'pie',''];$('nombre').value='';pon(k)};
-$('deshacer').onclick=()=>{if(undo.length){S.p[S.g]=JSON.parse(undo.pop());draw()}};
-$('reset').onclick=()=>{mark();S.p[S.g]=base(S.g);draw()};
+$('deshacer').onclick=()=>{if(undo.length){S.d[S.g]=JSON.parse(undo.pop());$('aviso').hidden=true;sel=0;draw()}};
+$('reset').onclick=()=>{mark();D().c[D().i]=plan(S.g,D().i,D().niv);draw()};
 $('arrancar').onclick=()=>{audio();empezar()};
 $('pausa').onclick=()=>{audio();if(R.done)return empezar();R.pausa=!R.pausa;if(!R.pausa)R.end=Date.now()+R.left;pinta()};
 $('sig').onclick=()=>{audio();ir(R.i+1)};$('ant').onclick=()=>{audio();const i=R.done?R.q.length-1:R.i-1;R.done=false;ir(i)};
